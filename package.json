@@ -1,0 +1,26 @@
+{
+	"name": "auto-sync-on-open",
+	"version": "1.0.0",
+	"description": "Automatically trigger Fit plugin sync when Obsidian opens.",
+	"main": "main.js",
+	"type": "module",
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"build": "tsc --noEmit --skipLibCheck && node esbuild.config.mjs production",
+		"typecheck": "tsc --noEmit",
+		"test": "node --test tests/plugin.test.mjs"
+	},
+	"keywords": [
+		"obsidian",
+		"obsidian-plugin",
+		"fit",
+		"sync"
+	],
+	"license": "MIT",
+	"devDependencies": {
+		"@types/node": "^22.15.17",
+		"esbuild": "0.25.5",
+		"obsidian": "latest",
+		"typescript": "^5.8.3"
+	}
+}
