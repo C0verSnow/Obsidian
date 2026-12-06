@@ -1,1 +1,72 @@
-# Obsidian
+# Auto Sync on Open (`auto-sync-on-open`)
+
+一个极简的 Obsidian 社区插件：每次打开 Obsidian 且工作区布局加载完成后，自动触发已安装的 **Fit** 插件同步，无需每次手动点击同步按钮。
+
+插件仅使用纯前端 Obsidian API（不依赖本地 Git 或 `child_process` 等 Node.js 桌面端专属模块），`manifest.json` 中 `isDesktopOnly: false`，同时兼容 **桌面端与移动端**。
+
+## 目录结构
+
+```text
+.
+├── .github/
+│   └── workflows/
+│       └── ci.yml          # 远端 CI：类型检查、esbuild 打包与单元测试
+├── tests/
+│   └── plugin.test.mjs     # 针对编译产物 main.js 的自动化测试
+├── .gitignore
+├── esbuild.config.mjs      # esbuild 打包配置（产物为 main.js）
+├── main.ts                 # 插件主入口、命令查找与设置面板
+├── manifest.json           # Obsidian 插件清单（isDesktopOnly: false）
+├── package.json            # 依赖与构建脚本
+├── tsconfig.json           # TypeScript 严格编译配置
+└── README.md
+```
+
+## 功能说明
+
+1. **非阻塞启动触发**：在 `onload()` 中通过 `this.app.workspace.onLayoutReady(...)` 等待工作区与第三方插件加载就绪后再调度同步，并在 `onunload()` 中清理未触发的定时器。
+2. **Fit 命令自动查找**：
+   - 优先精确匹配命令 ID `fit:fit-sync`。
+   - 若未找到，遍历已注册命令，匹配 ID 包含 `fit`（不区分大小写）且名称包含 `Sync` 的命令。
+   - 调用 `executeCommandById` 触发同步。
+3. **设置项（持久化保存）**：
+   - **打开时自动同步**：布尔开关，默认开启（`true`）。
+   - **启动后延迟执行时间（秒）**：数字输入，默认 `1.5` 秒（校验为大于等于 `0` 的合法数字），避免 Fit 尚未完成初始化或网络未就绪。
+4. **轻量提示与容错**：
+   - 触发同步前弹出 2 秒提示：`正在自动同步 Fit...`。
+   - 未检测到 Fit 插件或同步命令时，友好提示 `未检测到 Fit 同步命令，请确认已启用 Fit 插件`，不抛出未捕获异常。
+
+## 安装依赖与编译
+
+需要 Node.js 18+（推荐 Node.js 22）：
+
+```bash
+# 1. 安装依赖
+npm install
+
+# 2. 类型检查并编译生产产物 main.js
+npm run build
+```
+
+执行完成后，仓库根目录会生成编译产物 `main.js`。开发调试时可运行 `npm run dev` 开启 watch 模式。
+
+## 在 Obsidian 中安装并启用
+
+1. 打开你的 Obsidian 笔记库目录，新建插件文件夹：
+   ```text
+   <你的库>/.obsidian/plugins/auto-sync-on-open/
+   ```
+2. 将根目录下的以下两个文件复制到该文件夹中：
+   - `manifest.json`
+   - `main.js`（由 `npm run build` 生成）
+3. 移动端可将上述文件夹同步到移动设备对应的 `.obsidian/plugins/auto-sync-on-open/` 目录。
+4. 在 Obsidian 中打开 **设置 -> 第三方插件**：
+   - 关闭安全模式（如尚未关闭）。
+   - 点击刷新插件列表，找到 **Auto Sync on Open** 并启用。
+   - 确认 **Fit** 插件已安装并启用。
+5. 可在 **设置 -> Auto Sync on Open** 中调整开关与启动延迟时间。
+
+## 开源参考项目
+
+- [obsidianmd/obsidian-sample-plugin](https://github.com/obsidianmd/obsidian-sample-plugin)（0BSD License）：参考官方插件仓库结构、`manifest.json`、`tsconfig.json`、`esbuild.config.mjs` 与 `.gitignore` 标准配置。
+- [joshuakto/fit](https://github.com/joshuakto/fit)（MIT License）：核实 Fit 插件真实注册的同步命令 ID（`fit:fit-sync`）与命令名称（`Fit Sync`），以及同插件其他命令（`fit:fit-explain-status` / `Explain sync status`），确保回退匹配规则不误触。

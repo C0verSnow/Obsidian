@@ -1,0 +1,10 @@
+{
+	"id": "auto-sync-on-open",
+	"name": "Auto Sync on Open",
+	"version": "1.0.0",
+	"minAppVersion": "1.0.0",
+	"description": "打开 Obsidian 工作区就绪后自动触发 Fit 插件同步，支持桌面端与移动端。",
+	"author": "C0verSnow",
+	"authorUrl": "https://github.com/C0verSnow",
+	"isDesktopOnly": false
+}

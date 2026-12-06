@@ -1,0 +1,17 @@
+# Editors
+.vscode
+*.iml
+.idea
+
+# npm
+node_modules/
+
+# Compiled bundle (attach to GitHub releases instead of committing)
+main.js
+*.map
+
+# Obsidian runtime data
+data.json
+
+# macOS
+.DS_Store
