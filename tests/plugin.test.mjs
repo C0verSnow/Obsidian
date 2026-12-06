@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import Module, { createRequire } from "node:module";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -46,25 +45,33 @@ class StubPluginSettingTab {
 
 class StubSetting {}
 
-// 提供浏览器全局定时接口，模拟 Obsidian 前端运行环境
-globalThis.window = globalThis;
-
-const originalLoad = Module._load;
-Module._load = function patchedLoad(request, parent, isMain) {
-	if (request === "obsidian") {
-		return {
-			App: class {},
-			Notice: StubNotice,
-			Plugin: StubPlugin,
-			PluginSettingTab: StubPluginSettingTab,
-			Setting: StubSetting,
-		};
-	}
-	return originalLoad.call(this, request, parent, isMain);
+const obsidianStub = {
+	App: class {},
+	Notice: StubNotice,
+	Plugin: StubPlugin,
+	PluginSettingTab: StubPluginSettingTab,
+	Setting: StubSetting,
 };
 
-const require = createRequire(import.meta.url);
-const builtModule = require(path.join(repoRoot, "main.js"));
+// package.json 声明了 "type": "module"，但 Obsidian 插件要求 main.js 为 CommonJS；
+// 通过受控函数包装执行编译产物，同时校验运行期不依赖任何 Node.js 桌面端专属模块
+const bundleCode = fs.readFileSync(path.join(repoRoot, "main.js"), "utf8");
+const pluginModule = { exports: {} };
+const stubRequire = (id) => {
+	if (id === "obsidian") {
+		return obsidianStub;
+	}
+	throw new Error(`Unexpected runtime require in mobile-compatible plugin: ${id}`);
+};
+const evaluator = new Function(
+	"require",
+	"module",
+	"exports",
+	"window",
+	bundleCode
+);
+evaluator(stubRequire, pluginModule, pluginModule.exports, globalThis);
+const builtModule = pluginModule.exports;
 const AutoSyncOnOpenPlugin = builtModule.default;
 const {
 	DEFAULT_SETTINGS,
