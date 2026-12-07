@@ -115,6 +115,7 @@ test("manifest.json declares cross-platform auto-sync-on-open plugin", () => {
 	);
 	assert.equal(manifest.id, "auto-sync-on-open");
 	assert.equal(manifest.isDesktopOnly, false);
+	assert.match(manifest.version, /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/);
 });
 
 test("findFitSyncCommandId prefers exact fit:fit-sync over fallback", () => {
