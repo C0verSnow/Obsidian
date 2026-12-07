@@ -6,19 +6,21 @@
 
 ## 想做：
 
-- [1796528161] 等远端 CI 全绿后，合并 PR #2 到 `main` 并确认 issue #1 关闭。
+- [1796645400] 等待 PR 的远端 CI 跑通并核对 Actions Artifacts 上传成功，然后合并 PR 到 `main`。
+- [1796645400] 合并到 `main` 后等待远端 `release` job 跑通，核实仓库 Releases 页面自动产出 `1.0.0` 及对应附件，并确认 issue #3 关闭。
 
 ## 做完：
 
 - [1796527978] 克隆 `C0verSnow/Obsidian` 到本地并新建 `feat/auto-sync-on-open` 分支，读取 issue #1 评论确认完整需求。
-- [1796527978] 在 GitHub 检索开源参考：`obsidianmd/obsidian-sample-plugin`（4831 stars，0BSD）和 `joshuakto/fit`（318 stars，MIT），核实 Fit 真实同步命令 ID 为 `fit:fit-sync`、名称为 `Fit Sync`，确认回退匹配用大写 `Sync` 可避免误触 `fit:fit-explain-status`（`Explain sync status`）。
-- [1796527978] 完成插件代码、配置与文档：`manifest.json`、`package.json`、`tsconfig.json`、`esbuild.config.mjs`、`.gitignore`、`main.ts`、`README.md`，以及远端 CI 工作流 `.github/workflows/ci.yml` 和单元测试 `tests/plugin.test.mjs`。
-- [1796528161] 推送分支并创建 PR #2，远端 CI 的 `npm install`、`tsc --noEmit`、`npm run build` 和 `main.js` 产物检查一次通过；定位并修复 `tests/plugin.test.mjs` 加载 CJS 产物的 ESM 冲突问题。
+- [1796527978] 在 GitHub 检索开源参考：`obsidianmd/obsidian-sample-plugin`（0BSD）和 `joshuakto/fit`（MIT），核实 Fit 真实同步命令 ID 为 `fit:fit-sync`、名称为 `Fit Sync`。
+- [1796528161] 完成插件首版实现、远端 CI、单元测试与文档，合并 PR #2 并关闭 issue #1。
+- [1796645348] 读取 issue #3 正文与评论，对照 `obsidianmd/obsidian-sample-plugin` 的 `release.yml` 和 `joshuakto/fit` 的 `release-assets.yml` 与用户对齐方案：确定产出到 GitHub Releases + Actions Artifacts，且推送 `main` 自动按 `manifest.json` 版本号发布/更新 Release，同时支持 tag 与 `workflow_dispatch` 手动触发。
+- [1796645400] 基于最新 `main` 新建 `feat/ci-release-artifacts` 分支，更新 `.github/workflows/ci.yml` 增加打包（`main.js`、`manifest.json`、`auto-sync-on-open.zip`）、上传 Actions Artifacts 及自动发布/更新 GitHub Release 的 `release` job；更新 `.gitignore`、`tests/plugin.test.mjs`（补充 `manifest.json` 版本号格式校验）与 `README.md`。
 
 ## 没做：
 
-- [1796527978] 全程未在本地运行 `npm install`、`npm run build`、`tsc`、`esbuild` 或本地测试，严格遵守不在本地编译验证的约定。
+- [1796645400] 全程未在本地运行 `npm install`、`npm run build`、`tsc`、`esbuild` 或本地测试，严格遵守不在本地编译验证的约定。
 
 ## 在做：
 
-- [1796528161] 推送测试修复与整理后的 `tasklist.md`，等待远端 GitHub Actions CI 全绿。
+- [1796645400] 检查改动差异、提交 `feat/ci-release-artifacts` 分支并创建关联 issue #3 的 PR，触发远端 CI 验证。
